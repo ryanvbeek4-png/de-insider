@@ -3147,7 +3147,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-sb]
   if(a==='logout'){await cloudSave(true);await SBX.sb.auth.signOut();CLOUD.state='login';CLOUD.uid=null;$('formOv').hidden=true;render();toast('Uitgelogd. Je stand blijft op dit apparaat.');return}
   const email=($('sbMail')||{}).value,pw=($('sbPw')||{}).value;if(!email||!pw||pw.length<6)return msg('Vul je e-mail en een wachtwoord van minstens 6 tekens in.');
   if(!SBX.sb)await cloudInit();msg('Bezig…');
-  if(a==='up'){const {data,error}=await SBX.sb.auth.signUp({email,password:pw});if(error)return msg('Lukt niet: '+error.message);if(!data.session)return msg('Check je mail en klik op de bevestigingslink. Daarna kun je hier inloggen.')}
+  if(a==='up'){const {data,error}=await SBX.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin}});if(error)return msg(/registered|exists/i.test(error.message)?'Dit e-mailadres heeft al een account. Klik op Inloggen.':'Lukt niet: '+error.message);if(!data.session){const r=await SBX.sb.auth.signInWithPassword({email,password:pw});if(r.error)return msg('Account gemaakt! Check je mail en klik op de bevestigingslink. Daarna kun je hier inloggen.')}}
   else{const {error}=await SBX.sb.auth.signInWithPassword({email,password:pw});if(error)return msg(/invalid/i.test(error.message)?'E-mail of wachtwoord klopt niet.':/confirm/i.test(error.message)?'Bevestig eerst je e-mailadres via de link in je mail.':'Lukt niet: '+error.message)}
   $('formOv').hidden=true;await cloudInit();toast('Ingelogd. Je voortgang wordt nu in je account bewaard.')},true);
 if(WEB&&'serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
