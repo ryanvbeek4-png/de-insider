@@ -1491,7 +1491,7 @@ function renderV2(){if(!S)return;renderHeader();renderUrg();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===ui.tab));
   const n=notices().length;$('dotV').hidden=!n;$('dotV').textContent=n;
   const u=Object.values(S.c).reduce((s,c)=>s+c.unread,0);$('dotC').hidden=!u;$('dotC').textContent=u;
-  const nf=S.feed.filter(p=>!p.seen).length;$('dotF').hidden=!nf||ui.tab==='feed';$('dotF').textContent=nf;
+  const nf=S.feed.filter(p=>!p.seen&&relevantFeed(p)).length;$('dotF').hidden=!nf||ui.tab==='feed';$('dotF').textContent=nf;
   if(!$('chatOv').hidden&&ui.chat)renderChat();if(!$('storyOv').hidden&&ui.story)renderStory();if(!$('clubOv').hidden&&ui.club)renderClub()}
 function refresh(){const keep={};document.querySelectorAll('textarea[id^="in_"]').forEach(t=>keep[t.id]=t.value);const a=document.activeElement&&document.activeElement.id;render();for(const id in keep){const el=$(id);if(el)el.value=keep[id]}if(a&&$(a)&&$(a).tagName==='TEXTAREA')$(a).focus()}
 
@@ -2379,7 +2379,7 @@ function leaveVM(){const C=ui.call;const c=S.c[C.cid];c.chat.push({f:'sys',tm:hh
 /* telefoontjes per dag */
 function callsDay(){callsInit();const D=S.day;const cs=Object.values(S.c);const R0=R();
   const tipC=cs.filter(c=>['club','agent','env','collega'].includes(c.kind)&&c.sub!=='pers'&&c.trust>=52&&!(c.burned&&D-c.burned<21));
-  if(tipC.length&&R()<.45){const c=pick(tipC);const L=Object.values(S.st).filter(s=>!s.end&&!s.fake&&canKnow(c,s)&&s.stage>=1);if(L.length){const s=L.sort((a,b)=>b.hype-a.hype)[0];queueCall({kind:'tip',cid:c.id,sid:s.id})}}
+  if(tipC.length&&R()<.45){const c=pick(tipC);const L=Object.values(S.st).filter(s=>!s.end&&!s.fake&&canKnow(c,s)&&s.stage>=1);const Lm=cwFocus()?L.filter(isMineS):L;if(Lm.length||(L.length&&!cwFocus())||(L.length&&R()<.25)){const s=(Lm.length?Lm:L).sort((a,b)=>b.hype-a.hype)[0];queueCall({kind:'tip',cid:c.id,sid:s.id})}}
   cs.filter(c=>(c.burned===D-1||c.offrec===D-1||c.namedHit===D-1)).slice(0,1).forEach(c=>queueCall({kind:'boos',cid:c.id}));
   const P=S.posts.filter(P=>P.d===D-1&&P.kind!=='show'&&S.st[P.sid]&&!S.st[P.sid].end).find(P=>{const s=S.st[P.sid];return CL[P.claim].st>s.stage||R()<.15});if(P&&R()<.6){const s=S.st[P.sid];const k=CLUBS[s.from]?s.from:CLUBS[s.to]?s.to:null;if(k){const pv=persFor(k);queueCall({kind:'pers',cid:pv.id,pid:P.id,sid:s.id})}}
   if(R()<.12){const r=pick(['r_sanne','r_rick','r_tom'].filter(x=>S.c[x]));const L=S.known.map(id=>S.st[id]).filter(s=>s&&!s.end&&!s.fake);if(r&&L.length)queueCall({kind:'rival',cid:r,sid:pick(L).id})}
@@ -2796,7 +2796,7 @@ function ownPodcast(){if(S.podWeek===Math.floor(S.day/7))return;if(S.hrs<2){toas
 /* ================= v7: FANACCOUNTS IN JE DM'S ================= */
 const FAN_NAMES=['Vak','Fanatic','Supporters','Clubliefde','Tribune','Insider','Updates','Nieuws','Ultras','Forever'];
 function fanContact(k){const s=cS(k).replace(/[^A-Za-z]/g,'');const n='@'+s+pick(FAN_NAMES)+(R()<.5?ri(1,99):'');const id='fn_'+n.slice(1);if(S.c[id])return S.c[id];return addC(id,{kind:'fan',sub:'fan',club:k,n,role:`Fanaccount ${clubName(k)} · ${F0.format(ri(300,60000))} volgers`,trust:30,rel:.4,pers:pick(['brutaal','grappig','twijfelaar','gedreven'])})}
-function fanDMDay(){const p=Math.min(.85,.18+S.followers/6000+(hasU(4)?.15:0));if(R()>p)return;const mc=myClubs();const ks=[...new Set(mc.concat(S.known.map(id=>S.st[id]).filter(Boolean).flatMap(s=>[s.from,s.to])).filter(k=>CLUBS[k]||FOREIGN[k]))];if(!ks.length)return;const k=R()<.6&&mc.length?pick(mc):pick(ks);const c=fanContact(k);
+function fanDMDayV12(){const p=Math.min(.85,.18+S.followers/6000+(hasU(4)?.15:0));if(R()>p)return;const mc=myClubs();const ks=[...new Set(mc.concat(S.known.map(id=>S.st[id]).filter(Boolean).flatMap(s=>[s.from,s.to])).filter(k=>CLUBS[k]||FOREIGN[k]))];if(!ks.length)return;const k=R()<(S.cw?.92:.6)&&mc.length?pick(mc):pick(ks);const c=fanContact(k);
   const mine=S.posts.filter(P=>P.d>=S.day-2&&S.st[P.sid]&&(S.st[P.sid].from===k||S.st[P.sid].to===k)).slice(-1)[0];const r=R();let t;
   if(mine&&r<.35){const s=S.st[mine.sid];t=s.from===k&&mine.claim!=='dood'?pick([`Waarom post jij dat ${S.pl[s.pid].n} weg zou gaan?? Bron?? 😡`,`Als ${S.pl[s.pid].n.split(' ').slice(-1)[0]} echt weggaat ben ik er klaar mee. Klopt het echt?`]):pick([`${S.pl[s.pid].n} naar ons?! Zeg dat het waar is 🙏`,`Top bericht! Weet je al wanneer hij tekent?`])}
   else if(r<.6){const ss=active().filter(s=>(s.from===k||s.to===k)&&!s.fake);const real=ss.length&&R()<.45;let s=real?pick(ss):fakeStory('fan');if(s&&s.from!==k&&s.to!==k&&!real){s=null}if(!s)s=real?null:null;
@@ -2915,7 +2915,7 @@ function simSide(m,si,k,g,c,res){const X=pickXI(k);if(!X)return;const on={};X.xi
 function simMatch(lg,h,a,qd){const [gh,ga]=playMatch(h,a);const m={id:'m'+(S.nid++),lg,r:S.rnd[lg]+1,d:qd==null?S.day:qd,h,a,gh,ga,ev:[],lu:[[],[]],sb:[[],[]],rt:{}};
   if(S.real){simSide(m,0,h,gh,ga);simSide(m,1,a,ga,gh)}[0,1].forEach(si=>{if(!m.lu[si].length)for(let i=si?ga:gh;i>0;i--)m.ev.push([ri(1,90),'g',0,0,si])});m.ev.sort((x,y)=>x[0]-y[0]);S.mt[m.id]=m;S.mtO.push(m.id);pruneMt(lg);return m}
 function pruneMt(lg){const L=S.mtO.filter(id=>S.mt[id]&&S.mt[id].lg===lg);if(L.length>40){const del=new Set(L.slice(0,L.length-40));del.forEach(id=>delete S.mt[id]);S.mtO=S.mtO.filter(id=>!del.has(id))}}
-function playRoundX(lg,quiet){ensure8();const r=S.rnd[lg];if(!S.sch[lg]||r>=S.sch[lg].length)return null;const res=[];
+function playRoundXV12(lg,quiet){ensure8();const r=S.rnd[lg];if(!S.sch[lg]||r>=S.sch[lg].length)return null;const res=[];
   const qd=quiet&&S._qt&&S._qt[lg]?S.day-3-7*(S._qt[lg]-r-1)-(lg==='K'?1:0):null;S.sch[lg][r].forEach(([h,a])=>{const m=simMatch(lg,h,a,qd);res.push(m);upd(lg,h,m.gh,m.ga);upd(lg,a,m.ga,m.gh)});
   S.rnd[lg]++;S.last[lg]=res;if(!quiet){if(lg==='E'||lg==='K')afterRound(lg,res);officialRound(lg,res);scanNotables(lg,res)}return res}
 
@@ -3081,8 +3081,8 @@ function renderTodayV11(){renderTodayO8();if(!S.real)return;const m=$('main');co
   const ms=S.mtO.slice().reverse().map(id=>S.mt[id]).filter(x=>x&&S.day-x.d<=4&&(mc.includes(x.h)||mc.includes(x.a))).slice(0,3).map(x=>row('⚽',`${cS(x.h)} - ${cS(x.a)} ${x.gh}-${x.ga}`,S.rep[x.id]?'✓ verslag geplaatst':'Wedstrijdverslag schrijven?',`data-mt="${x.id}"`));
   const wl=[...new Set(w.concat(Object.keys(S.pdos)))].filter(pid=>S.pl[pid]).slice(0,8).map(pid=>{const p=S.pl[pid],P=S.ps[pid];const l=P&&P.log[P.log.length-1];return row(S.pdos[pid]?'📁':'👀',p.n,`${cS(p.club)} · ${l?`laatste: ${(l[4]/10).toFixed(1)}${l[2]?', '+l[2]+' goal':''}`:'nog niet gespeeld'} · bekendheid ${fame(p)}`,`data-psheet="${pid}"`)});
   at.insertAdjacentHTML('beforebegin',grp('wed','⚽','Uit de wedstrijden',ms.concat(nb),'Na de volgende speelronde zie je hier doorbraken, reeksen en spelers die hun plek kwijt zijn.')+grp('volg','👀','Volglijst en spelersdossiers',wl,'Zet spelers op je volglijst via hun profiel.'))}
-function renderFeed(){if(ui.feF==='stand')return renderStand();return renderFeedO8()}
-function relevantFeed(f){if(f.a.startsWith('lg_')){const lg=f.a.slice(3);return lg==='E'||myLeagues().includes(lg)||(f.mts||[]).some(id=>S.mt[id]&&(myClubs().includes(S.mt[id].h)||myClubs().includes(S.mt[id].a)))}
+function renderFeedV12(){if(ui.feF==='stand')return renderStand();return renderFeedO8()}
+function relevantFeedV12(f){if(f.a.startsWith('lg_')){const lg=f.a.slice(3);return lg==='E'||myLeagues().includes(lg)||(f.mts||[]).some(id=>S.mt[id]&&(myClubs().includes(S.mt[id].h)||myClubs().includes(S.mt[id].a)))}
   if(f.pls&&f.pls.some(pid=>(S.watch||[]).includes(pid)||S.pdos[pid]||S.pl[pid]&&(myClubs().includes(S.pl[pid].club)||myLeagues().includes(clubLg(S.pl[pid].club)))))return true;return relevantFeedO8(f)}
 function FAV10(a){if(a.startsWith('lg_')){const O=OFFACC[a.slice(3)]||{n:'Competitie',h:'@liga',bg:'#333',i:'L'};return Object.assign({v:1},O)}return FAO8(a)}
 function post(a,t,o){postO8(a,t,o);if(o&&S.feed[0]){['mts','pls','lgs'].forEach(k=>{if(o[k])S.feed[0][k]=o[k]})}}
@@ -3165,6 +3165,7 @@ function windowNext(D){for(let d=D;d<D+400;d++)if(inWindow(d))return d;return D}
 function julyNext(D){for(let d=D;d<D+400;d++){const x=dOf(d);if(x.getMonth()===6&&x.getDate()===1)return d}return D}
 function advance(s,quiet){if(s.end)return;if(!inWindow(S.day)){const wn=s.kind==='vrij'?julyNext(S.day):windowNext(S.day);const cap=s.kind==='vrij'?5:wn-S.day<=14?5:3;
     if(s.stage>=cap){s.next=wn+ri(0,8);s.waitWin=wn;return}}
+  if(s.side&&s.fate==='nee'&&s.stage+1>=s.dieAt&&!s.fake){s.end='dood';s.endD=S.day;s.maxSt=s.stage;s.deadReveal=s.stage;s.silent=1;return}
   s.waitWin=null;const was=s.stage;advanceV8(s,quiet);if(s.stage===4&&was===3&&s.kind==='transfer'){s.fee=rnd2(Math.max(s.bid*rand(1.05,1.3),(s.val||s.fee)*.85,.05));s.hype=storyHype(s)}}
 function windowTxt(s){if(!s.waitWin||s.end)return '';return s.kind==='vrij'?`Transfervrij per 1 juli: tot dan kan hij alleen een voorcontract tekenen.`:`De transferperiode is dicht. Afronden kan pas vanaf ${dl(s.waitWin)}.`}
 
@@ -3184,9 +3185,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-chz]');if
 
 /* --- 3. lekken: clubs en zaakwaarnemers sturen via jou --- */
 function leakDay(){if(!S.real)return;const C=ch();const p0=C.route==='transfer'?.35:C.route==='intl'?.15:.1;if(R()>p0)return;
-  const ag=Object.values(S.c).filter(c=>c.sub==='agent'&&c.trust>=42);const st=Object.values(S.c).filter(c=>(c.sub==='staf')&&c.trust>=50);const c=pick(ag.concat(st));if(!c)return;
-  let s=null,ballon=false;if(c.sub==='agent'){const mine=active().filter(x=>agentOf(x)===c.ag&&!x.fake&&x.stage<=2);s=mine.length?pick(mine):null;
-    if(!s||R()<.4){const pl=Object.values(S.pl).filter(p=>p.agent===c.ag&&p.club&&!pidStories(p.id).some(x=>!x.end)&&fame(p)>=35);const p=pl.length?pick(pl):null;if(!p)return;const to=allClubs().filter(k=>destOk(p,'stap',k));if(!to.length)return;s=mkStory(p.id,p.club,pick(to));s.fake=true;s.ballon=c.id;ballon=true}}
+  const ag=Object.values(S.c).filter(c=>c.sub==='agent'&&c.trust>=42);const st=Object.values(S.c).filter(c=>(c.sub==='staf')&&c.trust>=50);const c=pick(cwFocus()?ag.filter(a=>Object.values(S.pl).some(p=>p.agent===a.ag&&myClubs().includes(p.club))).concat(st.filter(x=>myClubs().includes(x.club))):ag.concat(st));if(!c)return;
+  let s=null,ballon=false;if(c.sub==='agent'){const mine=active().filter(x=>agentOf(x)===c.ag&&!x.fake&&x.stage<=2&&(!cwFocus()||isMineS(x)));s=mine.length?pick(mine):null;
+    if(!s||R()<.4){const pl=Object.values(S.pl).filter(p=>p.agent===c.ag&&p.club&&(!cwFocus()||myClubs().includes(p.club))&&!pidStories(p.id).some(x=>!x.end)&&fame(p)>=35);const p=pl.length?pick(pl):null;if(!p)return;const to=allClubs().filter(k=>destOk(p,'stap',k));if(!to.length)return;s=mkStory(p.id,p.club,pick(to));s.fake=true;s.ballon=c.id;ballon=true}}
   else{const out=active().filter(x=>x.from===c.club&&!x.fake&&x.stage>=1&&x.stage<=3);if(!out.length)return;s=pick(out);const rich=allClubs().filter(k=>k!==s.to&&cLvl(k)>=cLvl(s.to)+2&&destOk(S.pl[s.pid],'stap',k));if(rich.length&&R()<.5){const s2=mkStory(s.pid,s.from,pick(rich));s2.fake=true;s2.ballon=c.id;s=s2;ballon=true}}
   learn(s.id);s.tip=c.id;const p=S.pl[s.pid];c.leak={sid:s.id,d:S.day,ballon};
   say(c.id,c.sub==='agent'?pick([`Even tussen ons: ${cS(s.to)} heeft serieuze interesse in ${p.n}. Zet het gerust uit, mijn naam erbuiten.`,`Ik geef je iets: ${cS(s.to)} meldt zich voor ${p.n}. Als jij het brengt, zijn we allebei blij.`]):`Off the record: voor ${p.n} ligt ook interesse van ${cS(s.to)}. De prijs gaat omhoog. Mag je gebruiken.`,{wait:true,sugg:['Waarom vertel je mij dit?','Heb je het zelf gehoord?','Kan iemand anders het bevestigen?']});
@@ -3239,7 +3240,7 @@ function reachModelV11(P,s,o){const M=reachModelV8(P,s,o);const C=ch();let v=1,f
 function cred(dv,why){const C=S&&S.ch;if(C){if(dv>0&&C.stijl==='betrouwbaar')dv*=1.2;if(dv<0&&C.stijl==='snel')dv*=1.25;if(dv>0&&C.stijl==='analytisch'&&/Transfersom|Bevestigd/.test(why||'')&&S.posts.some(P=>P.det&&P.det.fee&&P.feeChecked&&!P.detailWrong&&P.rd===S.day))dv+=.5}return credO10(dv,why)}
 function platforms(){const L=platformsO10();const C=S&&S.ch;if(!C||C.plat==='X')return L;return L.map(x=>{if(x[0]===C.plat||(C.plat==='TikTok'&&x[0]==='TikTok'))return [x[0],x[1],Math.round(S.followers*.9)];if(x[0]==='X')return [x[0],x[1],Math.round(S.followers*.5)];return x})}
 function FA(a){const A=FAV10(a);if(a==='me'&&S&&S.ttl){A.h=`${S.name} · ${titleName(S.ttl)}`}return A}
-function careerDay(){careerDayV10();if(!S.real)return;leakCheck();leakDay();titlesDay();ytDay()}
+function careerDay(){careerDayV10();if(!S.real)return;clubDay();leakCheck();leakDay();titlesDay();ytDay()}
 function renderCareer(){renderCareerV10();const m=$('main');const C=ch();m.insertAdjacentHTML('afterbegin',`<div class="sec">Jouw route</div><div class="tile hi"><div class="kv"><span>Route</span><b>${esc(ROUTES[C.route].n)}</b></div><div class="kv"><span>Werkstijl</span><b>${esc(STYLES[C.stijl].n)}</b></div><div class="kv"><span>Hoofdplatform</span><b>${esc(PLATS[C.plat].n)}</b></div>${S.ttl?`<div class="kv"><span>Je naam</span><b>🏷️ ${esc(titleName(S.ttl))}</b></div>`:''}${S.job?`<div class="kv"><span>Werkgever</span><b>${esc(S.job.n)}</b></div>${(MEDIA.find(x=>x.id===S.job.id)||{}).pd?`<p class="note" style="margin:4px 0 0">Voordeel: ${esc(MEDIA.find(x=>x.id===S.job.id).pd)}</p>`:''}`:''}<button class="btn ghost sm" data-act="keuzes">Keuzes wijzigen</button></div>${jobsTile()}${titlesTile()}`)}
 function jobsTile(){return `<details class="tile"><summary><b>Werkgevers (${MEDIA.length+1})</b></summary><ul class="facts"><li><b>Stadsnieuws [stad van je club]</b> · lokaal, clubwatcher · €350 p/m + €45 per update · komt als je club je goed kent</li>${MEDIA.map(m=>`<li><b>${esc(m.n)}</b> · ${esc(m.t)} · ${eur(m.sal)} p/m · ${m.task} verhalen/week · vanaf ${F0.format(m.minF)} volgers en geloofwaardigheid ${m.minC}${m.rule?' · '+esc(m.rule):''}${m.pd?'<br><span class="note">'+esc(m.pd)+'</span>':''}${S.job&&S.job.id===m.id?' <b style="color:var(--mint)">✓ huidige baan</b>':''}</li>`).join('')}</ul><p class="note" style="margin:0">Eigen inkomsten: optredens, eigen podcast (level 9), nieuwsbrief (level 11) en YouTube-advertenties (YouTube als hoofdplatform of vanaf 8.000 volgers).</p></details>`}
 function renderStoryV11(){renderStoryV10();const s=S.st[ui.story];if(!s)return;const b=$('storyBody');if(!b)return;const w=windowTxt(s);const mot=s.why?`Motief: ${s.why}.`:'';if(w||mot){const top=b.children[1];(top||b.firstElementChild).insertAdjacentHTML('afterend',`<div class="tile"><p class="note" style="margin:0">${w?'🪟 '+esc(w)+' ':''}${esc(mot)}</p></div>`)}}
@@ -3301,8 +3302,46 @@ function goLive(){if(S.hrs<2)return toast('Je hebt geen tijd meer voor een lives
   const viewers=Math.round(S.followers*(.15+.2*R())*(1+posts*.15)+200);const gain=Math.round(viewers*(.03+posts*.004));S.followers+=gain;addReach(viewers*3,'live');const don=Math.round(viewers*.02);if(don)money(don,'Donaties livestream');
   dlTick();evt(`Livestream op deadline day: ${F0.format(viewers)} kijkers`,1,posts?`Je postte vandaag ${posts}× en dat trok kijkers`:'Zonder eigen nieuws kijken er minder mensen');toast(`Je ging live: ${F0.format(viewers)} kijkers, +${F0.format(gain)} volgers.`);save();render()}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-v11]');if(!el||!S)return;e.stopImmediatePropagation();const a=el.dataset.v11;if(a==='uur'){S.min=Math.min(1430,(S.min||600)+60);save();render();return}if(a==='live')return goLive()},true);
-function renderToday(){renderTodayV11();const b=dlBanner();if(!b)return;const m=$('main');const st=m.querySelector('.strip');if(st)st.insertAdjacentHTML('afterend',b);else m.insertAdjacentHTML('afterbegin',b)}
+function renderTodayV12(){renderTodayV11();const b=dlBanner();if(!b)return;const m=$('main');const st=m.querySelector('.strip');if(st)st.insertAdjacentHTML('afterend',b);else m.insertAdjacentHTML('afterbegin',b)}
 function render(){if(S&&S.real)dlTick();renderV11()}
+
+/*V12*/
+/* ================= v12: CLUBWATCHER-FOCUS ================= */
+function cwFocus(){return !!(S&&S.cw&&S.cw.clubs&&S.cw.clubs.length&&(!S.ch||S.ch.route==='cw'))}
+const isMineS=s=>!!s&&myClubs().some(k=>s.from===k||s.to===k);
+const isMineP=pid=>!!S.pl[pid]&&(myClubs().includes(S.pl[pid].club)||(S.watch||[]).includes(pid)||!!(S.pdos||{})[pid]);
+function clubFeed(f){if(f.a==='me')return true;const s=f.sid&&S.st[f.sid];if(s)return isMineS(s);
+  if(f.a.startsWith('lg_'))return (f.mts||[]).some(id=>S.mt[id]&&(myClubs().includes(S.mt[id].h)||myClubs().includes(S.mt[id].a)));
+  if(f.pls&&f.pls.length)return f.pls.some(isMineP);if(f.a.startsWith('club_'))return myClubs().includes(f.a.slice(5));
+  if(f.a.startsWith('fan_')){const k=f.a.split('|')[1];return myClubs().includes(k)}
+  return myClubs().some(k=>f.t.includes(cS(k)))||/DEADLINE|transferperiode/i.test(f.t)||f.t.includes(S.name)}
+function relevantFeed(f){if(cwFocus()&&(ui.feScope||'club')==='club')return clubFeed(f);return relevantFeedV12(f)}
+function renderFeed(){if(!cwFocus()||ui.feF!=='feed')return renderFeedV12();const sc=ui.feScope||'club';ui.feAll=sc==='all';renderFeedV12();
+  const c=$('main').querySelector('.chips');if(c)c.innerHTML=`<button class="chip ${sc==='club'?'on':''}" data-fesc="club">${esc(myClubs().map(cS).join(' & '))}</button><button class="chip ${sc==='rel'?'on':''}" data-fesc="rel">Ook de competitie</button><button class="chip ${sc==='all'?'on':''}" data-fesc="all">Alles</button><span class="note" style="align-self:center">${sc==='club'?'Alleen je club, je spelers en je eigen posts':sc==='rel'?'Plus je competities en dossiers':'Alle accounts'}</span>`}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-fesc]');if(!el)return;e.stopImmediatePropagation();ui.feScope=el.dataset.fesc;render()},true);
+function renderToday(){renderTodayV12();if(!cwFocus())return;const m=$('main');const out=[];
+  const cnt=d=>{const n=d.querySelectorAll(':scope > button, :scope > .prow').length;const c=d.querySelector('.cnt');if(c){c.textContent=n;c.classList.toggle('on',n>0)}};
+  m.querySelectorAll('details.grp2').forEach(d=>{const id=d.dataset.grp;if(['nu','reax','agenda','wacht','volg'].includes(id))return;
+    d.querySelectorAll(':scope > button').forEach(b=>{let mine=true;if(b.dataset.story)mine=isMineS(S.st[b.dataset.story]);else if(b.dataset.psheet)mine=isMineP(b.dataset.psheet);else if(b.dataset.tabgo)mine=false;else if(b.dataset.mt){const x=S.mt[b.dataset.mt];mine=!!x&&(myClubs().includes(x.h)||myClubs().includes(x.a))}
+      if(!mine){out.push(b.outerHTML);b.remove()}});cnt(d);if(!d.querySelector(':scope > button')&&!d.querySelector('.empty'))d.insertAdjacentHTML('beforeend',`<div class="empty" style="padding:6px">Niets rond ${esc(myClubs().map(cS).join(' & '))}.</div>`)});
+  const b=m.querySelector('[data-grp="buiten"]');if(b){const s=b.querySelector('summary span');if(s)s.textContent=`📣 Rond ${myClubs().map(cS).join(' & ')}`}
+  m.insertAdjacentHTML('beforeend',`<details class="tile grp2" data-grp="rand"><summary><span>🌍 Buiten je club</span><span class="cnt">${out.length}</span></summary>${out.join('')||'<div class="empty" style="padding:6px">Niets.</div>'}<p class="note" style="margin:6px 0 0">Randzaken: andere dossiers, geruchten en wedstrijden. Wil je meer, zet in Carrière een tweede club of competitie aan.</p></details>`)}
+function fanDMDay(){if(cwFocus()&&R()<.25)return;return fanDMDayV12()}
+
+/*V12b*/
+/* clubnieuws voor de clubwatcher */
+function nextFix(k){for(const lg of ['E','K']){const r=S.rnd[lg];const M=S.sch[lg]&&S.sch[lg][r];if(M){const f=M.find(([h,a])=>h===k||a===k);if(f)return {lg,h:f[0],a:f[1]}}}return null}
+function clubDay(){if(!S.real||!S.cw)return;const wd=wday(S.day);S.annOut=S.annOut||{};
+  myClubs().filter(k=>CLUBS[k]).forEach(k=>{const sq=sqOf(k);
+    sq.filter(p=>S.out[p.id]>S.day&&!S.annOut[p.id]).forEach(p=>{S.annOut[p.id]=1;const w=Math.max(1,Math.round((S.out[p.id]-S.day)/7));post('club_'+k,`🚑 ${p.n} is geblesseerd en staat ongeveer ${w} ${w===1?'week':'weken'} aan de kant.`,{pls:[p.id]});if(w>=4&&S.cl[k]){S.cl[k].urgent=S.day+30;dlog(`${cS(k)} verliest ${p.n} voor ${w} weken. Gaat de club zoeken naar vervanging?`)}});
+    Object.keys(S.annOut).forEach(pid=>{if(S.annOut[pid]===1&&!(S.out[pid]>S.day)&&S.pl[pid]&&S.pl[pid].club===k){S.annOut[pid]=2;post('club_'+k,`💪 ${S.pl[pid].n} traint weer volledig mee.`,{pls:[pid]})}});
+    const fx=nextFix(k);if(wd===5&&fx){const opp=fx.h===k?fx.a:fx.h;const X=pickXI(k);const out=sq.filter(p=>S.out[p.id]>S.day||S.sus[p.id]);post('club_'+k,`📋 Morgen ${fx.h===k?'thuis tegen':'uit bij'} ${clubName(opp)}. ${out.length?`Niet inzetbaar: ${out.slice(0,3).map(p=>p.n).join(', ')}.`:'Iedereen is fit.'} ${X?`Vermoedelijk in de spits: ${X.xi.filter(p=>p.pos==='F').slice(0,2).map(p=>p.n).join(' en ')}.`:''}`,{pls:X?X.xi.filter(p=>p.pos==='F').slice(0,2).map(p=>p.id):[]})}
+    if((wd===2||wd===4)&&R()<.5){const need=(S.cl[k]&&S.cl[k].needs||[])[0];const t=tablePos(k);post('club_'+k,pick([`🎙️ Trainer op de persconferentie: "${t.pos<=3?'We doen mee om de prijzen. Daar hoort een sterke selectie bij.':'We moeten beter worden, dat is duidelijk.'}"${need&&inWindow(S.day+20)?` Over transfers: "Op de positie ${POS[need].toLowerCase()} kijken we rond."`:''}`,`📸 Training van vandaag. Volle bak op het trainingscomplex. 💪`,`🎟️ De wedstrijd van zaterdag is ${R()<.6?'uitverkocht':'bijna uitverkocht'}.`]),{})}
+    if(R()<.4){const s=active().filter(x=>!x.fake&&(x.from===k||x.to===k)&&x.pub>=0).sort((a,b)=>b.hype-a.hype)[0];const h=`@${cS(k).replace(/\s/g,'')}${pick(FANSUF)}`;if(s)post(`fan_|${k}|${h}`,s.from===k?pick(FANTXT.sellNeg).replace('{p}',S.pl[s.pid].n.split(' ').slice(-1)[0]):pick(FANTXT.buy).replace('{p}',S.pl[s.pid].n.split(' ').slice(-1)[0]),{sid:s.id})}})}
+function clubMatchPosts(res){if(!S.cw)return;res.forEach(m=>{const k=myClubs().find(x=>x===m.h||x===m.a);if(!k)return;const us=k===m.h?m.gh:m.ga,them=k===m.h?m.ga:m.gh;
+  post('club_'+k,`${us>them?'✅':us<them?'❌':'➖'} Einduitslag: ${clubName(m.h)} - ${clubName(m.a)} ${m.gh}-${m.ga}.`,{mts:[m.id]});
+  mxReactions(m).slice(0,2).forEach(([h,t])=>{if(h.startsWith('@')&&h.toLowerCase().includes(cS(k).replace(/\s/g,'').toLowerCase()))post(`fan_|${k}|${h}`,t,{mts:[m.id]})})})}
+function playRoundX(lg,quiet){const res=playRoundXV12(lg,quiet);if(res&&!quiet)clubMatchPosts(res);return res}
 
 /*V9WEB*/
 /* ================= v9: LOSSE WEBSITE (Supabase-accounts) ================= */
