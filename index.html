@@ -1519,8 +1519,8 @@ function postForm(sid,o){o=o||{};const L=S.known.map(id=>S.st[id]).filter(s=>s&&
   sid=sid||L.sort((a,b)=>b.hype-a.hype)[0].id;const b=bestInfo(sid);
   const def=o.claim||(b?(b.st==='dood'?'dood':claimOfSt(Math.max(0,Math.min(7,b.st)))):'interesse');
   ui.pf={sid,claim:def,tone:'stellig',src:'',when:'nu',det:{},edited:false,text:'',kind:o.kind||'post',ref:o.ref||null,prefix:o.prefix||''};drawPost()}
-function pfText(){const f=ui.pf,s=S.st[f.sid];const kd=knownDetails(s.id);const det={};Object.keys(f.det).forEach(k=>{if(f.det[k]&&kd[k])det[k]=kd[k]});return f.prefix+proposal(s,f.claim,f.tone,f.src,det)}
-function risks(){const f=ui.pf,s=S.st[f.sid],b=bestInfo(s.id),L=latestPer(s.id),C=CL[f.claim],R0=[];
+function pfTextV11(){const f=ui.pf,s=S.st[f.sid];const kd=knownDetails(s.id);const det={};Object.keys(f.det).forEach(k=>{if(f.det[k]&&kd[k])det[k]=kd[k]});return f.prefix+proposal(s,f.claim,f.tone,f.src,det)}
+function risksV11(){const f=ui.pf,s=S.st[f.sid],b=bestInfo(s.id),L=latestPer(s.id),C=CL[f.claim],R0=[];
   if(f.claim==='onwaar'){const rumor=S.feed.some(x=>x.sid===s.id&&x.lie);R0.push(rumor?['g','Je ontkracht een bericht van een ander account. Klopt jouw tegeninfo?']:['r','Er is geen bericht om te ontkrachten.']);if(!L.some(x=>x.comp==='ontkent'||x.comp==='niks'))R0.push(['r','Geen van je bronnen ontkent het.'])}
   else if(f.claim==='dood'){R0.push(b&&b.st==='dood'?['g',`${whoShort(L.find(x=>x.comp==='dood').cid)} zegt dat het klapt.`]:['r','Niemand heeft je verteld dat het klapt.'])}
   else if(!b||b.st<0){R0.push(['r','Je hebt geen eigen bron die dit bevestigt.'])}
@@ -1537,7 +1537,7 @@ function risks(){const f=ui.pf,s=S.st[f.sid],b=bestInfo(s.id),L=latestPer(s.id),
   if(f.src&&f.src.startsWith('club:')&&L.some(x=>S.c[x.cid]&&S.c[x.cid].club===f.src.slice(5)&&S.c[x.cid].sub==='kk'))R0.push(['w','Je bron in de kleedkamer wordt herkenbaar.']);
   if(S.job&&S.job.rule&&f.claim==='rond')R0.push(['w',`Huisregel ${S.job.n}: ${S.job.rule}.`]);
   return R0}
-function drawPost(){const f=ui.pf,s=S.st[f.sid],p=S.pl[s.pid];const L=S.known.map(id=>S.st[id]).filter(x=>x&&!x.end);const kd=knownDetails(s.id);
+function drawPostV11(){const f=ui.pf,s=S.st[f.sid],p=S.pl[s.pid];const L=S.known.map(id=>S.st[id]).filter(x=>x&&!x.end);const kd=knownDetails(s.id);
   if(!f.edited)f.text=pfText();
   const lie=S.feed.some(x=>x.sid===s.id&&x.lie);const claims=CLK.filter(k=>k!=='onwaar'||lie);
   const named=Object.values(S.c).filter(c=>(c.named===true||c.sub==='pers')&&latestPer(s.id).some(x=>x.cid===c.id));
@@ -3033,7 +3033,7 @@ function reachTick(){if(!S||!S.posts)return;ensure8();const now=absNow();const L
     if(v>X.v)addReach(v-X.v,'post');if(f>X.f){S.followers+=f-X.f;grew=1}X.v=v;X.f=f;P.views=v;const fi=S.feed.find(x=>x.id===X.fid);if(fi){fi.views=v;fi.likes=Math.round(X.tr*fr)}
     if(X.pick&&!X.picked&&fr>=.35&&S.st[P.sid]){X.picked=1;S.reach=S.reach||{hist:[],mile:{}};const s=S.st[P.sid];post('desk',`Volgens ${S.name} ${proposal(s,P.claim,'stellig','',{}).replace(/^./,x=>x.toLowerCase())}`,{sid:s.id});S.reach.doorgeplaatst=(S.reach.doorgeplaatst||0)+Math.round(X.tv*.3);evt('Je scoop werd met bronvermelding overgenomen door Sportdesk NL',1,'Scoop met hoge geloofwaardigheid over een bekende naam')}
     if(fr===1){X.done=1;const what=P.sid&&S.st[P.sid]?S.pl[S.st[P.sid].pid].n:P.k==='verslag'?'je wedstrijdverslag':'je spelersupdate';dlog(`📊 Bericht over ${what}: ${F0.format(v)} weergaven, ${F0.format(X.tr)} reacties, +${F0.format(f)} volgers. ${X.why[0]||''}`)}});if(grew)milestones()}
-function rxLine(f){const P=f.pid&&S.posts.find(x=>x.id===f.pid)||f.qid&&S.qp.find(x=>x.id===f.qid);if(!P||!P.rx8)return '';const X=P.rx8;
+function rxLineV11(f){const P=f.pid&&S.posts.find(x=>x.id===f.pid)||f.qid&&S.qp.find(x=>x.id===f.qid);if(!P||!P.rx8)return '';const X=P.rx8;
   const tr=P.trustD!=null?`${P.trustD>=0?'+':''}${P.trustD}`:P.status&&P.status.startsWith('onbevestigd')?'volgt na bevestiging':P.k==='verslag'&&X.my?'+0,15':'—';
   return `<div class="rx8"><span>👁 ${F0.format(X.v)}</span><span>💬 ${F0.format(Math.round(X.tr*(X.v/Math.max(1,X.tv))))}</span><span>+${F0.format(X.f)} volgers</span><span>vertrouwen ${tr}</span></div>${X.done?`<details class="rx8w"><summary>Waarom dit bereik?</summary><ul>${X.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:'<p class="note" style="margin:2px 0 0">⏳ Bereik loopt nog op terwijl de dag verstrijkt.</p>'}`}
 function topicStats(){const T={club:{},type:{},lg:{},all:{n:0,v:0,f:0,t:0}};const add=(o,k,P)=>{const x=o[k]=o[k]||{n:0,v:0,f:0,t:0};x.n++;x.v+=P.views||0;x.f+=(P.rx8?P.rx8.tf:P.gain)||0;x.t+=P.trustD||0};
@@ -3070,10 +3070,10 @@ function renderStoryV10(){renderStoryO8();const s=S.st[ui.story];if(!s)return;co
   if(s.end==='rond'){const T=finOf(s.to);h+=`<div class="tile"><b>De deal</b><p style="margin:4px 0">${esc(dealTxt(s))}</p><p class="note" style="margin:0">Financieel: ${esc(cS(s.to))} heeft nog ≈ ${mln(T.b)} transferruimte; ${esc(cS(s.from))} ontving ${s.kind==='huur'?mln(s.hf||0)+' huurvergoeding':mln(s.fee||0)}.${s.why2?' '+esc(s.why2)+'.':''} Bronnen noemden soms andere bedragen; dit is de uiteindelijke overeenkomst.</p></div>`}
   else if(known(s))h+=`<div class="tile"><p class="note" style="margin:0">💶 ${s.kind==='huur'?'Waarschijnlijk een huurconstructie.':s.kind==='vrij'?'Transfervrij: zijn contract loopt af.':`Let bij bedragen op het verschil tussen <b>vaste som</b>, <b>bonussen</b> en <b>totaalbedrag</b>. Zaakwaarnemers noemen vaak het totaal.`} ${esc(audHint(s))}</p></div>`;
   const top=b.children[1];if(top)top.insertAdjacentHTML('afterend',h);else b.insertAdjacentHTML('afterbegin',h)}
-function storyRow(s){const h=storyRowO8(s);if(s.end)return h;const g=s.grp&&raceOthers(s).some(x=>!x.end)?' · 🏁 meerdere clubs':'';return h.replace(/<\/span><\/span>(★*)<\/button>$/,`${g}</span><span class="lm">${esc(audHint(s))}</span></span>$1</button>`)}
+function storyRowV11(s){const h=storyRowO8(s);if(s.end)return h;const g=s.grp&&raceOthers(s).some(x=>!x.end)?' · 🏁 meerdere clubs':'';return h.replace(/<\/span><\/span>(★*)<\/button>$/,`${g}</span><span class="lm">${esc(audHint(s))}</span></span>$1</button>`)}
 
 /* ---------- vandaag, feed, carrière ---------- */
-function renderToday(){renderTodayO8();if(!S.real)return;const m=$('main');const at=m&&m.querySelector('[data-grp="buiten"]');if(!at)return;
+function renderTodayV11(){renderTodayO8();if(!S.real)return;const m=$('main');const at=m&&m.querySelector('[data-grp="buiten"]');if(!at)return;
   const row=(ic,t,sub,a)=>`<button class="prow nt" ${a||''}><span class="nic">${ic}</span><span class="t"><b>${esc(t)}</b>${sub?`<span class="lm">${esc(sub)}</span>`:''}</span>›</button>`;
   const grp=(id,ic,t,items,empty)=>`<details class="tile grp2" ${items.length&&items.length<=5?'open':''} data-grp="${id}"><summary><span>${ic} ${t}</span><span class="cnt ${items.length?'on':''}">${items.length}</span></summary>${items.length?items.join(''):`<div class="empty" style="padding:6px">${empty}</div>`}</details>`;
   const mc=myClubs(),ml=myLeagues(),w=S.watch||[];const rel=x=>{const p=S.pl[x.pid];return p&&(w.includes(x.pid)||S.pdos[x.pid]||mc.includes(p.club)||ml.includes(x.lg))};
@@ -3113,7 +3113,7 @@ function leagueDay(D){leagueDayO8(D);if(!S.real)return;const x=dOf(D),m=x.getMon
 function loanDayV10(){if(!S.real||R()>.3)return;const small=Object.keys(CLUBS).filter(k=>finOf(k).b<2&&!active().some(s=>s.to===k));if(!small.length)return;const k=pick(small);const pos=(S.cl[k]&&S.cl[k].needs||['M'])[0];const bl=cLvl(k);
   const L=allClubs().filter(c=>c!==k&&cLvl(c)>=bl+4&&cLvl(c)<=bl+20).flatMap(c=>freeOf(c).filter(x=>x.pos===pos).map(x=>S.pl[x.pid]).filter(p=>p&&sqRank(p)>=2));if(!L.length)return;
   const p=pick(L);const s=mkStory(p.id,p.club,k,{kind:'huur',fee:0,bid:0});planDeal(s);s.why='speeltijd op huurbasis'}
-function nextDay(silent){ensure8();reachTick();(S.watch||[]).forEach(pid=>{if(S.pl[pid]&&!S.early[pid]&&fame(S.pl[pid])<40)S.early[pid]={d:S.day,f:fame(S.pl[pid])}});
+function nextDayV11(silent){ensure8();reachTick();(S.watch||[]).forEach(pid=>{if(S.pl[pid]&&!S.early[pid]&&fame(S.pl[pid])<40)S.early[pid]={d:S.day,f:fame(S.pl[pid])}});
   const r=nextDayO8(silent);reachTick();if(wday(S.day)===1){Object.keys(S.fm).forEach(pid=>{S.fm[pid]*=.93;if(Math.abs(S.fm[pid])<.3)delete S.fm[pid]})}loanDay();return r}
 function renderV10(){if(S&&S.pl){ensure8();if(S.real&&S.tab&&!S.tab.PL)migrate8();reachTick()}renderO8()}
 function evalPost(P){const c0=S.cred;evalPostO8(P);const dc=S.cred-c0;if(Math.abs(dc)>.001)P.trustD=r1((P.trustD||0)+dc);if(P.rx8&&P.rx8.my&&/^bevestigd|^uitgekomen/.test(P.status)&&!P.loyalDone){P.loyalDone=1;S.loyal=(S.loyal||0)+Math.round((P.gain||0)*.4)+5}}
@@ -3146,7 +3146,7 @@ function destOk(p,mot,k){if(k===p.club)return false;const F=FOREIGN[k];if(F&&F.d
   if(mot==='ouder')return tl<=fl-2&&tl>=fl-16;return false}
 function destW(p,mot,k){const a=clubLg(p.club),b=clubLg(k);const fw=(FLOW[a]||{})[b]||.03;const need=(S.cl[k]&&S.cl[k].needs||[]).includes(p.pos)?3:.6;const busy=active().filter(s=>s.to===k).length;
   return fw*need*(finOf(k).b>=valueOf(p)?1.4:1)/(1+busy*.6)*(mot==='ouder'&&['K','BE','PT'].includes(b)?1.5:1)}
-function genTransfer(force,pidForce,motForce){const focus=myClubs();let from=force;
+function genTransferV11(force,pidForce,motForce){const focus=myClubs();let from=force;
   if(!from&&!pidForce){const r=R();const nl=Object.keys(CLUBS).filter(k=>freeOf(k).length>3),fr=Object.keys(FOREIGN).filter(k=>!FOREIGN[k].div2&&freeOf(k).length>3);from=focus.length&&r<.25?pick(focus):r<.7?pick(nl):pick(fr)}
   if(pidForce)from=S.pl[pidForce].club;if(!from)return null;
   if(!pidForce&&active().filter(s=>s.from===from).length>=3)return null;
@@ -3230,7 +3230,7 @@ function titlesTile(){S.titles=S.titles||{};const all=Object.entries(TITLES).map
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ttl],[data-act="keuzes"]');if(!el||!S)return;e.stopImmediatePropagation();if(el.dataset.act==='keuzes')return choicesForm(false);S.ttl=S.ttl===el.dataset.ttl?null:el.dataset.ttl;save();render()},true);
 
 /* --- 6. hooks --- */
-function reachModel(P,s,o){const M=reachModelV8(P,s,o);const C=ch();let v=1,f=1;
+function reachModelV11(P,s,o){const M=reachModelV8(P,s,o);const C=ch();let v=1,f=1;
   v*=jobPerk(s)*titleMult(P,s);if(C.route==='transfer'&&isNL(s.to)&&isNL(s.from))v*=1.1;if(C.route==='intl'&&(FOREIGN[s.to]||FOREIGN[s.from]))v*=1.2;
   if(C.stijl==='snel'&&P.scoop)v*=1.2;if(C.stijl==='betrouwbaar')f*=.9;
   if(C.plat==='TikTok'){v*=1.3;f*=.8}else if(C.plat==='YouTube'){v*=.8;f*=1.3}else if(C.plat==='Instagram'){M.reax=Math.round(M.reax*1.3)}
@@ -3242,12 +3242,67 @@ function FA(a){const A=FAV10(a);if(a==='me'&&S&&S.ttl){A.h=`${S.name} · ${title
 function careerDay(){careerDayV10();if(!S.real)return;leakCheck();leakDay();titlesDay();ytDay()}
 function renderCareer(){renderCareerV10();const m=$('main');const C=ch();m.insertAdjacentHTML('afterbegin',`<div class="sec">Jouw route</div><div class="tile hi"><div class="kv"><span>Route</span><b>${esc(ROUTES[C.route].n)}</b></div><div class="kv"><span>Werkstijl</span><b>${esc(STYLES[C.stijl].n)}</b></div><div class="kv"><span>Hoofdplatform</span><b>${esc(PLATS[C.plat].n)}</b></div>${S.ttl?`<div class="kv"><span>Je naam</span><b>🏷️ ${esc(titleName(S.ttl))}</b></div>`:''}${S.job?`<div class="kv"><span>Werkgever</span><b>${esc(S.job.n)}</b></div>${(MEDIA.find(x=>x.id===S.job.id)||{}).pd?`<p class="note" style="margin:4px 0 0">Voordeel: ${esc(MEDIA.find(x=>x.id===S.job.id).pd)}</p>`:''}`:''}<button class="btn ghost sm" data-act="keuzes">Keuzes wijzigen</button></div>${jobsTile()}${titlesTile()}`)}
 function jobsTile(){return `<details class="tile"><summary><b>Werkgevers (${MEDIA.length+1})</b></summary><ul class="facts"><li><b>Stadsnieuws [stad van je club]</b> · lokaal, clubwatcher · €350 p/m + €45 per update · komt als je club je goed kent</li>${MEDIA.map(m=>`<li><b>${esc(m.n)}</b> · ${esc(m.t)} · ${eur(m.sal)} p/m · ${m.task} verhalen/week · vanaf ${F0.format(m.minF)} volgers en geloofwaardigheid ${m.minC}${m.rule?' · '+esc(m.rule):''}${m.pd?'<br><span class="note">'+esc(m.pd)+'</span>':''}${S.job&&S.job.id===m.id?' <b style="color:var(--mint)">✓ huidige baan</b>':''}</li>`).join('')}</ul><p class="note" style="margin:0">Eigen inkomsten: optredens, eigen podcast (level 9), nieuwsbrief (level 11) en YouTube-advertenties (YouTube als hoofdplatform of vanaf 8.000 volgers).</p></details>`}
-function renderStory(){renderStoryV10();const s=S.st[ui.story];if(!s)return;const b=$('storyBody');if(!b)return;const w=windowTxt(s);const mot=s.why?`Motief: ${s.why}.`:'';if(w||mot){const top=b.children[1];(top||b.firstElementChild).insertAdjacentHTML('afterend',`<div class="tile"><p class="note" style="margin:0">${w?'🪟 '+esc(w)+' ':''}${esc(mot)}</p></div>`)}}
-function render(){renderV10();if(S&&S.pl&&S.real&&(!S.ch||!S.ch.d)&&$('intro').hidden&&$('formOv').hidden&&$('modal').hidden&&!ui.choiceShown){ui.choiceShown=1;choicesForm(true)}}
+function renderStoryV11(){renderStoryV10();const s=S.st[ui.story];if(!s)return;const b=$('storyBody');if(!b)return;const w=windowTxt(s);const mot=s.why?`Motief: ${s.why}.`:'';if(w||mot){const top=b.children[1];(top||b.firstElementChild).insertAdjacentHTML('afterend',`<div class="tile"><p class="note" style="margin:0">${w?'🪟 '+esc(w)+' ':''}${esc(mot)}</p></div>`)}}
+function renderV11(){renderV10();if(S&&S.pl&&S.real&&(!S.ch||!S.ch.d)&&$('intro').hidden&&$('formOv').hidden&&$('modal').hidden&&!ui.choiceShown){ui.choiceShown=1;choicesForm(true)}}
 
 function spawnBuy(buyer,pos,o){if(!S.real)return spawnBuyV10(buyer,pos,o);const L=allClubs().filter(k=>k!==buyer).flatMap(k=>freeOf(k).map(x=>S.pl[x.pid]).filter(p=>p&&p.pos===pos)).map(p=>{const m=motiveOf(p).map(x=>x[0]).find(x=>destOk(p,x,buyer));return m?[p,m]:null}).filter(Boolean);
   if(!L.length)return null;const [p,mot]=wpick(L,L.map(([p,m])=>destW(p,m,buyer)*(1+fame(p)/50)));const s=mkStory(p.id,p.club,buyer,Object.assign({},o||{},mot==='speeltijd'&&R()<.5?{kind:'huur',fee:0,bid:0}:{}));s.why=MOT[mot];s.motive=mot;return s}
 function loanDay(){if(!S.real||R()>.3)return;const small=Object.keys(CLUBS).filter(k=>finOf(k).b<2&&!active().some(s=>s.to===k));if(!small.length)return;const k=pick(small);const pos=(S.cl[k]&&S.cl[k].needs||['M'])[0];const s=spawnBuy(k,pos,{});if(s&&!s.why)s.why='speeltijd op huurbasis'}
+
+/*V11*/
+/* ================= v11: KOPPELEN VAN CLUBS + DEADLINE DAY ================= */
+/* --- meerdere clubs rond één speler --- */
+const siblings=s=>pidStories(s.pid).filter(x=>x.id!==s.id&&!x.end&&known(x));
+function addInterest(s){const p=S.pl[s.pid];if(!p||s.fake)return;const n=fame(p)>=60?ri(1,3):fame(p)>=40?ri(0,2):R()<.3?1:0;const used=new Set(pidStories(p.id).map(x=>x.to));
+  const cands=allClubs().filter(k=>!used.has(k)&&k!==p.club&&destOk(p,s.motive||'stap',k));for(let i=0;i<n&&cands.length;i++){const k=wpick(cands,cands.map(c=>destW(p,s.motive||'stap',c)));cands.splice(cands.indexOf(k),1);
+    const x=mkStory(p.id,s.from,k);x.fate='nee';x.dieAt=ri(1,3);x.why=s.why;x.motive=s.motive;x.side=s.id}}
+function genTransfer(force,pidForce,motForce){const s=genTransferV11(force,pidForce,motForce);if(s&&!pidForce)addInterest(s);return s}
+const MTXT={interesse:(p,F,c)=>`🔎 ${p.n} (${F}) staat in de belangstelling van ${c}.`,contact:(p,F,c)=>`📞 ${c} hebben zich gemeld bij ${F} voor ${p.n}.`,bod:(p,F,c)=>`💰 ${c} hebben allebei een bod gedaan op ${p.n} van ${F}.`,gesprek:(p,F,c)=>`🤝 ${c} zijn in gesprek met ${F} over ${p.n}.`,akkoord:(p,F,c)=>`✅ ${F} is akkoord met zowel ${c} over ${p.n}. Nu kiest de speler.`};
+const andJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' en '+a[a.length-1];
+function multiText(f){const s=S.st[f.sid],p=S.pl[s.pid];const clubs=[s].concat((f.extra||[]).map(id=>S.st[id]).filter(Boolean)).map(x=>cS(x.to));const T=MTXT[f.claim];return T?f.prefix+T(p,cS(s.from),andJoin(clubs)):pfTextV11()}
+function pfText(){const f=ui.pf;return f&&f.extra&&f.extra.length?multiText(f):pfTextV11()}
+function risks(){const R0=risksV11();const f=ui.pf;(f.extra||[]).forEach(id=>{const x=S.st[id];if(!x)return;const b=bestInfo(id);const st=CL[f.claim].st;if(!b||typeof b.st!=='number'||b.st<0)R0.push(['r',`Voor ${cS(x.to)} heb je geen eigen bron.`]);else if(b.st<st)R0.push(['r',`Voor ${cS(x.to)} zeggen je bronnen hoogstens "${compTxt(b.st).toLowerCase()}".`]);else R0.push(['g',`${cS(x.to)}: ook bevestigd door ${b.cids.map(whoShort).join(', ')}.`])});if(f.extra&&f.extra.length)R0.push(['w','Elke club wordt apart beoordeeld: klopt er één niet, dan telt dat als fout.']);return R0}
+function drawPost(){const f=ui.pf;if(f&&!MTXT[f.claim]&&f.extra&&f.extra.length){f.extra=[];if(!f.edited)f.text=''}drawPostV11();const s=S.st[f.sid];if(!s||f.kind!=='post')return;const sib=siblings(s);if(!sib.length)return;
+  const b=$('formBody');const at=[...b.querySelectorAll('.note')].find(x=>/Wat claim je/.test(x.textContent));const h=`<div class="note" style="margin-top:10px">Andere clubs koppelen <span style="opacity:.7">(één bericht over meerdere clubs)</span></div><div class="chips">${sib.map(x=>`<button class="chip ${(f.extra||[]).includes(x.id)?'on':''}" data-pfx="${x.id}" ${MTXT[f.claim]?'':'disabled style="opacity:.5"'}>+ ${esc(cS(x.to))}</button>`).join('')}</div>${MTXT[f.claim]?'':'<p class="note">Koppelen kan bij interesse, contact, bod, gesprekken en clubs akkoord.</p>'}`;
+  if(at)at.insertAdjacentHTML('beforebegin',h)}
+function postMulti(){const f=ui.pf;const t=$('pfTxt');const kd=knownDetails(f.sid);const det={};Object.keys(f.det).forEach(k=>{if(f.det[k]&&kd[k])det[k]=kd[k]});const text=t?t.value.trim():'';if(!text)return toast('Je bericht is leeg.');
+  $('formOv').hidden=true;S.dayLog=[];const P=doPost({sid:f.sid,claim:f.claim,tone:f.tone,src:f.src,det,text,kind:'post',poll:f.poll||null,multi:f.extra.length});P.linked=[];
+  f.extra.forEach(id=>{const fl=S.followers,used=(S.used.posts||0);const P2=doPostV2({sid:id,claim:f.claim,tone:f.tone,src:f.src,det:{},text,kind:'post'});if(!P2)return;S.followers=fl;S.used.posts=used;P2.gain=0;P2.linkedTo=P.id;const i=S.feed.findIndex(x=>x.pid===P2.id);if(i>=0)S.feed.splice(i,1);S.stats.posts--;P.linked.push(P2.id)});
+  toast(`Gepubliceerd over ${f.extra.length+1} clubs. Het bereik loopt op.`);save();render();if(ui.story&&!$('storyOv').hidden)renderStory()}
+function reachModel(P,s,o){const M=reachModelV11(P,s,o);if(o&&o.multi){M.views=Math.round(M.views*(1+.15*o.multi));M.foll=Math.round(M.foll*(1+.1*o.multi));M.why.unshift('Meerdere clubs in één bericht: extra nieuwswaarde.');M.why=M.why.slice(0,4)}return M}
+function rxLine(f){let h=rxLineV11(f);const P=f.pid&&S.posts.find(x=>x.id===f.pid);if(P&&P.linked&&P.linked.length){const L=[P].concat(P.linked.map(id=>S.posts.find(x=>x.id===id)).filter(Boolean));h+=`<p class="note" style="margin:4px 0 0">Gekoppeld: ${L.map(x=>`${esc(cS(S.st[x.sid].to))} (${esc(x.status)})`).join(' · ')}</p>`}return h}
+function storyRow(s){const h=storyRowV11(s);if(s.end)return h;const sib=siblings(s);return sib.length?h.replace(/<\/b><span class="rl">/,` <span class="tag">+${sib.length} club${sib.length>1?'s':''}</span></b><span class="rl">`):h}
+function renderStory(){renderStoryV11();const s=S.st[ui.story];if(!s||s.end)return;const sib=siblings(s).filter(x=>!(s.grp&&x.grp===s.grp));const b=$('storyBody');if(!b||!sib.length)return;
+  b.insertAdjacentHTML('beforeend',`<div class="sec">Ook geïnteresseerd in ${esc(S.pl[s.pid].n)}</div><div class="tile" style="padding:2px 12px">${sib.map(storyRow).join('')}<button class="btn sm" data-pfmulti="${s.id}" style="margin:8px 0">Koppel in één bericht</button></div>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pfx],[data-pfmulti],[data-act="sendpost"]');if(!el||!S)return;
+  if(el.dataset.act==='sendpost'){if(ui.pf&&ui.pf.extra&&ui.pf.extra.length){e.stopImmediatePropagation();postMulti()}return}
+  e.stopImmediatePropagation();if(el.dataset.pfmulti){const s=S.st[el.dataset.pfmulti];postForm(s.id);ui.pf.extra=siblings(s).map(x=>x.id);if(!MTXT[ui.pf.claim])ui.pf.claim='interesse';drawPost();return}
+  const f=ui.pf;f.extra=f.extra||[];const id=el.dataset.pfx;if(f.extra.includes(id))f.extra=f.extra.filter(x=>x!==id);else f.extra.push(id);if(!f.edited)f.text='';f.when='nu';const y=$('formBody').scrollTop;drawPost();$('formBody').scrollTop=y},true);
+
+/* --- deadline day --- */
+const dlDay=D=>inWindow(D)&&!inWindow(D+1);
+function dlIn(D){for(let i=0;i<=7;i++)if(dlDay(D+i))return i;return -1}
+function nextDay(silent){const r=nextDayV11(silent);if(!S.real)return r;const k=dlIn(S.day);
+  if(k>0){const n=ri(1,2);for(let i=0;i<n;i++)spawnStory();active().forEach(s=>{s.next=Math.min(s.next,S.day+1)});if(k===1){post('desk','🚨 Morgen is het DEADLINE DAY. Clubs hebben nog één dag om hun selectie rond te krijgen.',{});dlog('⏰ Morgen is deadline day. Zorg dat je bronnen paraat staan.')}}
+  if(k===0){S.dl={d:S.day,lastH:Math.floor((S.min||480)/60),done:0,start:Object.keys(S.deals||{}).length,live:0};const n=ri(6,9);for(let i=0;i<n;i++){const s=spawnStory();if(s){s.stage=Math.max(s.stage,ri(1,3));s.hist.push([S.day,s.stage]);s.pace=1}}
+    active().forEach(s=>{s.win=0;s.next=S.day});post('desk','🚨🚨 DEADLINE DAY! Tot 23:59 kunnen clubs nog spelers inschrijven. Volg alles hier.',{img:{club:myClubs()[0]||'psv',top:'TRANSFERDEADLINE',big:'DEADLINE DAY',sub:'tot 23:59'}});
+    callsDay();callsDay();evt('Deadline day!',1,'De laatste dag van de transferperiode: veel nieuws, weinig tijd');dlog('🚨 DEADLINE DAY. Elk uur gebeurt er iets. Hou je telefoon bij de hand.')}return r}
+function dlHour(h){if(h>=23)return dlClose();const L=active().filter(s=>s.stage>=1&&!s.fake);const n=Math.min(L.length,ri(2,4));for(let i=0;i<n;i++){const s=wpick(L,L.map(x=>1+x.stage*x.stage));if(!s.end){s.next=S.day;s.medDay=S.day;s.dep=s.dep==='verkoop'&&R()<.5?null:s.dep;advance(s);if(!s.end&&s.stage>=4&&R()<.5){s.next=S.day;s.medDay=S.day;advance(s)}}}
+  if(R()<.6)rivalDay();if(R()<.35&&S.callQ){callsDay()}
+  if(h===21)post('desk','⏰ Nog drie uur. Het wordt druk op de burelen van de KNVB.',{});
+}
+function dlClose(){if(!S.dl.closed){S.dl.closed=1;active().forEach(s=>{if(s.stage>=5&&s.stage<7&&R()<.45)kill(s,'De papieren kwamen niet op tijd binnen. 😱');});
+    const nd=Object.keys(S.deals||{}).length-S.dl.start;post('desk',`🔒 De transferperiode is dicht. Vandaag ${nd} afgeronde deals. Wat nog openstaat, moet wachten tot de volgende transferperiode.`,{});evt(`Deadline day voorbij: ${nd} deals`,1,'Wat nu nog openstaat, wacht op de volgende transferperiode')}}
+function dlTick(){if(!S||!S.dl||S.dl.d!==S.day)return;const h=Math.floor((S.min||480)/60);while(S.dl.lastH<h){S.dl.lastH++;dlHour(S.dl.lastH)}}
+function dlBanner(){if(!S.real)return '';const k=dlIn(S.day);if(k<0)return '';if(k>0)return `<div class="tile warn"><b>⏰ Nog ${k} ${k===1?'dag':'dagen'} tot deadline day</b><p class="note" style="margin:4px 0 0">Clubs versnellen. Meer geruchten, meer bellen, deals gaan sneller.</p></div>`;
+  const left=Math.max(0,Math.round((1439-(S.min||480))/60));const nd=Object.keys(S.deals||{}).length-(S.dl?S.dl.start:0);
+  return `<div class="tile warn dlb"><b>🚨 DEADLINE DAY · nog ±${left} uur</b><p class="note" style="margin:4px 0 6px">${nd} deals rond vandaag · ${active().filter(s=>s.stage>=4).length} bijna rond. Elk uur gebeurt er iets.</p><div class="row"><button class="btn sm" data-v11="uur">⏩ Een uur verder</button>${hasU(17)?(S.dl&&S.dl.live?'<span class="note">✓ Je was live</span>':'<button class="btn sm gold" data-v11="live">🔴 Livestream (2 uur)</button>'):'<span class="note">Livestream vanaf level 17</span>'}</div></div>`}
+function goLive(){if(S.hrs<2)return toast('Je hebt geen tijd meer voor een livestream.');S.hrs-=2;S.min=Math.min(1430,(S.min||600)+120);S.dl.live=1;const posts=S.posts.filter(P=>P.d===S.day).length;
+  const viewers=Math.round(S.followers*(.15+.2*R())*(1+posts*.15)+200);const gain=Math.round(viewers*(.03+posts*.004));S.followers+=gain;addReach(viewers*3,'live');const don=Math.round(viewers*.02);if(don)money(don,'Donaties livestream');
+  dlTick();evt(`Livestream op deadline day: ${F0.format(viewers)} kijkers`,1,posts?`Je postte vandaag ${posts}× en dat trok kijkers`:'Zonder eigen nieuws kijken er minder mensen');toast(`Je ging live: ${F0.format(viewers)} kijkers, +${F0.format(gain)} volgers.`);save();render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-v11]');if(!el||!S)return;e.stopImmediatePropagation();const a=el.dataset.v11;if(a==='uur'){S.min=Math.min(1430,(S.min||600)+60);save();render();return}if(a==='live')return goLive()},true);
+function renderToday(){renderTodayV11();const b=dlBanner();if(!b)return;const m=$('main');const st=m.querySelector('.strip');if(st)st.insertAdjacentHTML('afterend',b);else m.insertAdjacentHTML('afterbegin',b)}
+function render(){if(S&&S.real)dlTick();renderV11()}
 
 /*V9WEB*/
 /* ================= v9: LOSSE WEBSITE (Supabase-accounts) ================= */
